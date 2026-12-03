@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+case ${1-} in
+    -h|--help) echo 'Usage: NvimCode [--] [project-directory]'; exit 0 ;;
+    --) shift ;;
+esac
+if [ "$#" -gt 1 ]; then echo 'Usage: NvimCode [--] [project-directory]' >&2; exit 2; fi
+project=${1-.}
+if [ ! -d "$project" ]; then echo "NvimCode: directory not found: $project" >&2; exit 1; fi
+launcher=$(readlink -f -- "$0")
+NVIMCODE_ROOT=$(dirname -- "$(dirname -- "$launcher")")
+NVIMCODE_PROJECT=$(realpath -- "$project")
+export NVIMCODE_ROOT NVIMCODE_PROJECT
+export NVIM_APPNAME=nvimcode
+exec "${NVIMCODE_NVIM:-nvim}" -u "$NVIMCODE_ROOT/scripts/standalone.lua" -c 'lua require("nvimcode.workspace").open(vim.env.NVIMCODE_PROJECT)'
