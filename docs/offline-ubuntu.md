@@ -14,13 +14,13 @@ Release 内有启动器、Lua 插件以及 nvim-scrollview v6.3.0 和它的 MIT 
 
 ## 2. 下载、传输和安装
 
-在联网机器打开 [v0.1.0 Release](https://github.com/Tuzes/NvimCode/releases/tag/v0.1.0)，下载附件 `NvimCode-v0.1.0-offline.tar.gz` 和同名的 `.sha256` 文件。GitHub 自动生成的 Source code 压缩包不含滚动条依赖。用 U 盘或内网传到离线机的同一目录，在该目录执行以下命令。
+在联网机器打开 [v0.1.1 Release](https://github.com/Tuzes/NvimCode/releases/tag/v0.1.1)，下载附件 `NvimCode-v0.1.1-offline.tar.gz` 和同名的 `.sha256` 文件。GitHub 自动生成的 Source code 压缩包不含滚动条依赖。用 U 盘或内网传到离线机的同一目录，在该目录执行以下命令。
 
 ```bash
-sha256sum -c NvimCode-v0.1.0-offline.tar.gz.sha256 &&
+sha256sum -c NvimCode-v0.1.1-offline.tar.gz.sha256 &&
   mkdir -p "$HOME/.local/opt" "$HOME/.local/bin" &&
-  tar -xzf NvimCode-v0.1.0-offline.tar.gz -C "$HOME/.local/opt" &&
-  ln -s "$HOME/.local/opt/NvimCode-v0.1.0/bin/NvimCode" "$HOME/.local/bin/NvimCode"
+  tar -xzf NvimCode-v0.1.1-offline.tar.gz -C "$HOME/.local/opt" &&
+  ln -sfn "$HOME/.local/opt/NvimCode-v0.1.1/bin/NvimCode" "$HOME/.local/bin/NvimCode"
 export PATH="$HOME/.local/bin:$PATH"
 command -v NvimCode
 NvimCode --help

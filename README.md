@@ -6,13 +6,13 @@ NvimCode 把项目目录、当前源码和已打开的文件放进同一个 Neov
 
 目标机器需要 **Neovim 0.11.5 或更高版本**及其 runtime，以及 `rg`。文件名搜索优先使用 `fd` 或 Ubuntu 的 `fdfind`，也支持回退到 `rg`。Release 随包提供可拖动的滚动条插件。安装只需当前用户的写权限。
 
-在联网机器从 [GitHub Release](https://github.com/Tuzes/NvimCode/releases/latest) 下载 `NvimCode-v0.1.0-offline.tar.gz` 和对应的 `.sha256` 文件。将两者复制到离线机同一目录，在该目录运行：
+在联网机器从 [GitHub Release](https://github.com/Tuzes/NvimCode/releases/latest) 下载 `NvimCode-v0.1.1-offline.tar.gz` 和对应的 `.sha256` 文件。将两者复制到离线机同一目录，在该目录运行：
 
 ```bash
-sha256sum -c NvimCode-v0.1.0-offline.tar.gz.sha256 &&
+sha256sum -c NvimCode-v0.1.1-offline.tar.gz.sha256 &&
   mkdir -p "$HOME/.local/opt" "$HOME/.local/bin" &&
-  tar -xzf NvimCode-v0.1.0-offline.tar.gz -C "$HOME/.local/opt" &&
-  ln -s "$HOME/.local/opt/NvimCode-v0.1.0/bin/NvimCode" "$HOME/.local/bin/NvimCode"
+  tar -xzf NvimCode-v0.1.1-offline.tar.gz -C "$HOME/.local/opt" &&
+  ln -sfn "$HOME/.local/opt/NvimCode-v0.1.1/bin/NvimCode" "$HOME/.local/bin/NvimCode"
 export PATH="$HOME/.local/bin:$PATH"
 NvimCode "/path/to/project"
 ```
@@ -64,8 +64,8 @@ git clone https://github.com/Tuzes/NvimCode.git "${XDG_DATA_HOME:-$HOME/.local/s
 维护者可在 Linux 上使用 Bash、curl、GNU tar、gzip 和 sha256sum 生成离线包。从仓库根目录运行：
 
 ```bash
-bash scripts/package.sh v0.1.0
-(cd dist && sha256sum -c NvimCode-v0.1.0-offline.tar.gz.sha256)
+bash scripts/package.sh v0.1.1
+(cd dist && sha256sum -c NvimCode-v0.1.1-offline.tar.gz.sha256)
 ```
 
 脚本获取固定版本的滚动条源码，校验 SHA-256，将运行文件、文档和两份许可证一起写入 `dist/`。已有 v6.3.0 的 GitHub 标签源码压缩包时，可将其路径作为打包脚本的第二个参数，实现断网构建。
@@ -76,7 +76,7 @@ bash scripts/package.sh v0.1.0
 
 ```bash
 # 将路径换成解压后的 Release 中的滚动条目录
-export NVIMCODE_SCROLLVIEW="$HOME/.local/opt/NvimCode-v0.1.0/vendor/nvim-scrollview"
+export NVIMCODE_SCROLLVIEW="$HOME/.local/opt/NvimCode-v0.1.1/vendor/nvim-scrollview"
 export QA_DIR="$PWD/artifacts/qa/$(date -u +%Y%m%dT%H%M%SZ)"
 bash tests/run.sh all --profile full --out "$QA_DIR"
 bash tests/run.sh all --profile fallback --out "$QA_DIR"

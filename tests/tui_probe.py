@@ -225,6 +225,17 @@ def run():
                 expr="(function() for _,w in ipairs(vim.api.nvim_list_wins()) do local c=vim.api.nvim_win_get_config(w); if c.relative~='' and c.width==1 then return vim.json.encode(vim.api.nvim_win_get_position(w)) end end end)()"
                 val=lua(expr)
                 return json.loads(val) if val.startswith("[") else None
+            send_keys("g","g")
+            for _ in range(10):
+                send_keys("Down")
+            cursor=lua("vim.fn.line('.')")
+            point(10,55)
+            initial_top=top()
+            shell("xdotool","click","5")
+            until(lambda: top()>initial_top)
+            assert lua("vim.fn.line('.')")==cursor
+            shell("xdotool","click","4")
+            until(lambda: top()==initial_top)
             pos=until(bar)
             before=top()
             shot("scroll-before.png")

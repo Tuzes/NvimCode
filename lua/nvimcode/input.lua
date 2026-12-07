@@ -59,11 +59,27 @@ function M.listen(tabs)
   for _,prefix in ipairs({'','2-','3-','4-'}) do
     for _,event in ipairs({'LeftMouse','LeftRelease','LeftDrag'}) do events[vim.keycode('<'..prefix..event..'>')]=event end
   end
+  local wheel={
+    [vim.keycode('<ScrollWheelDown>')]=vim.keycode('<C-e>'),
+    [vim.keycode('<ScrollWheelUp>')]=vim.keycode('<C-y>'),
+  }
   vim.on_key(function(key)
     local event=events[key]
-    if not event then return end
+    if not event and not wheel[key] then return end
     local ws=tabs[api.nvim_get_current_tabpage()]
     local pos=vim.fn.getmousepos()
+    if wheel[key] then
+      local win=pos.winid
+      if not ws or (win~=ws.left and win~=ws.center and win~=ws.right) then return end
+      local count=tonumber(vim.o.mousescroll:match('ver:(%d+)')) or 3
+      if count>0 then
+        vim.schedule(function()
+          if ws.closed or not api.nvim_win_is_valid(win) then return end
+          api.nvim_win_call(win,function() vim.cmd.normal({args={count..wheel[key]},bang=true}) end)
+        end)
+      end
+      return ''
+    end
     if event=='LeftMouse' then
       pressed=nil
       if not ws or (pos.winid~=ws.left and pos.winid~=ws.right) then return end

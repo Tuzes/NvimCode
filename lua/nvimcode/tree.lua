@@ -1,6 +1,21 @@
 local api=vim.api
 local M={}
 local ns=api.nvim_create_namespace('NvimCodeTree')
+-- Stop at symlinks so a compact path cannot follow a directory cycle.
+local function compact_node(node)
+  local path,name=node.path,node.name
+  while true do
+    local handle=vim.uv.fs_opendir(path,nil,2)
+    if not handle then break end
+    local entries=vim.uv.fs_readdir(handle)
+    vim.uv.fs_closedir(handle)
+    if not entries or #entries~=1 or entries[1].type~='directory' then break end
+    local child=entries[1].name
+    path=vim.fs.joinpath(path,child)
+    name=name..'/'..child
+  end
+  if path~=node.path then return {name=name,path=path,dir=true} end
+end
 function M.render(ws)
   if ws.left_mode ~= 'tree' then return end
   local buf=ws.panels.left
@@ -9,6 +24,7 @@ function M.render(ws)
   local selected
   local function visit(dir,depth)
     for _,node in ipairs(ws.children[dir] or {}) do
+      node=node.compact or node
       table.insert(rows,node)
       local marker=node.dir and (ws.expanded[node.path] and '▾ ' or '▸ ') or '  '
       table.insert(lines,string.rep('  ',depth)..marker..vim.fn.strtrans(node.name))
@@ -62,7 +78,9 @@ function M.expand(ws,path,done)
         dir=st and st.type=='directory'
         cycle=dir and ancestors[vim.uv.fs_realpath(child)]
       end
-      table.insert(nodes,{name=name,path=child,dir=dir,cycle=cycle})
+      local node={name=name,path=child,dir=dir,cycle=cycle}
+      if kind=='directory' then node.compact=compact_node(node) end
+      table.insert(nodes,node)
     end
     table.sort(nodes,function(a,b)
       if a.dir~=b.dir then return a.dir end
@@ -81,7 +99,11 @@ function M.activate(ws,row)
   if node.dir then
     if ws.expanded[node.path] then ws.expanded[node.path]=nil; M.render(ws)
     else M.expand(ws,node.path) end
-  else require('nvimcode.documents').open_target(ws,node) end
+  elseif require('nvimcode.documents').open_target(ws,node) then
+    ws.activation=(ws.activation or 0)+1
+    ws.selected=node.path
+    M.render(ws)
+  end
 end
 function M.reveal(ws,path)
   ws.activation=(ws.activation or 0)+1
